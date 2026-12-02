@@ -1,451 +1,435 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2775.2">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Facial & Neck Massage Timer</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --rest: #d97706;
+      --rest-soft: #fef3c7;
+      --done: #059669;
+      --arrow: #0284c7;
+      --marker: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 12px) 14px env(safe-area-inset-bottom, 16px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-group h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .title-group p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .export-btn {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #bae6fd;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .export-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Quick Segment Selector Tabs */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .seg-tab {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .seg-tab.completed {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: var(--done);
+    }
+
+    /* Zoomed Diagram Card */
+    .diagram-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-height: 270px;
+      max-height: 360px;
+    }
+
+    .diagram-card svg {
+      width: 100%;
+      height: 100%;
+      max-height: 330px;
+      display: block;
+    }
+
+    .hand-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* SVG Line Art & Marker Styles */
+    .face-line {
+      fill: none;
+      stroke: #475569;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .face-line-thin {
+      fill: none;
+      stroke: #94a3b8;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .point-circle {
+      fill: rgba(254, 226, 226, 0.55);
+      stroke: var(--marker);
+      stroke-width: 1.6;
+      stroke-dasharray: 4 3;
+    }
+
+    .point-label {
+      fill: var(--marker);
+      font-size: 13px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Animated Arrows */
+    .sweep-arrow {
+      fill: none;
+      stroke: var(--arrow);
+      stroke-width: 4.5;
+      stroke-linecap: round;
+      stroke-dasharray: 18 10;
+      animation: flowDash 1.1s linear infinite;
+    }
+
+    .circular-arrow {
+      fill: none;
+      stroke: var(--arrow);
+      stroke-width: 4.2;
+      stroke-linecap: round;
+      transform-origin: 200px 152px;
+      animation: spinCircle 2.2s linear infinite;
+    }
+
+    @keyframes flowDash {
+      from { stroke-dashoffset: 56; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes spinCircle {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Timer Readout Panel */
+    .timer-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .phase-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .phase-pill.rest {
+      background: var(--rest-soft);
+      color: var(--rest);
+    }
+
+    .phase-pill.done {
+      background: #d1fae5;
+      color: var(--done);
+    }
+
+    .time-text {
+      font-size: 2.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .step-desc {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.15s linear, background-color 0.2s ease;
+    }
+
+    /* Controls */
+    .controls {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    button.ctrl {
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.ctrl:active {
+      transform: scale(0.97);
+    }
+
+    #startPauseBtn {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+    }
+
+    #startPauseBtn.running {
+      background: var(--rest);
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);
+    }
+
+    #resetBtn {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* Export Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h2 {
+      font-size: 1.05rem;
+    }
+
+    .modal p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    textarea#codeBox {
+      width: 100%;
+      height: 140px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      background: #f8fafc;
+      color: #1e293b;
+      resize: none;
+    }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-btns button {
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    #copyBtn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #downloadBtn {
+      background: var(--done);
+      color: #fff;
+    }
+
+    #closeModalBtn {
+      grid-column: span 2;
+      background: #e2e8f0;
+      color: #334155;
+    }
   </style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="en"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Facial &amp; Neck Massage Timer&lt;/title&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--bg: #f8fafc;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--card: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--text: #0f172a;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--muted: #64748b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent: #0284c7;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--accent-soft: #e0f2fe;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--rest: #d97706;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--rest-soft: #fef3c7;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--done: #059669;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--arrow: #0284c7;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--marker: #dc2626;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>--border: #e2e8f0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>* {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-sizing: border-box;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>-webkit-tap-highlight-color: transparent;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--bg);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-height: 100dvh;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: env(safe-area-inset-top, 12px) 14px env(safe-area-inset-bottom, 16px);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.app {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 440px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>header {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: space-between;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.title-group h1 {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.title-group p {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.export-btn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent-soft);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #bae6fd;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 7px 13px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.8rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.export-btn:active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform: scale(0.96);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Quick Segment Selector Tabs */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.seg-tabs {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: repeat(4, 1fr);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.seg-tab {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1.5px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 7px 4px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.78rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: all 0.15s ease;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.seg-tab.active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.seg-tab.completed {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-color: #a7f3d0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #ecfdf5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--done);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Zoomed Diagram Card */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.diagram-card {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 20px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: relative;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex: 1;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>min-height: 270px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-height: 360px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.diagram-card svg {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-height: 330px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: block;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.hand-badge {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: absolute;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>bottom: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>left: 50%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform: translateX(-50%);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(15, 23, 42, 0.82);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.74rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>pointer-events: none;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* SVG Line Art &amp; Marker Styles */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.face-line {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fill: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke: #475569;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-width: 2.2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-linecap: round;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-linejoin: round;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.face-line-thin {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fill: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke: #94a3b8;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-width: 1.5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-linecap: round;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-linejoin: round;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.point-circle {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fill: rgba(254, 226, 226, 0.55);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke: var(--marker);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-width: 1.6;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-dasharray: 4 3;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.point-label {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fill: var(--marker);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 800;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-anchor: middle;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>dominant-baseline: central;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Animated Arrows */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.sweep-arrow {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fill: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke: var(--arrow);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-width: 4.5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-linecap: round;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-dasharray: 18 10;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>animation: flowDash 1.1s linear infinite;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.circular-arrow {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>fill: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke: var(--arrow);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-width: 4.2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>stroke-linecap: round;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform-origin: 200px 152px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>animation: spinCircle 2.2s linear infinite;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>@keyframes flowDash {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>from { stroke-dashoffset: 56; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>to { stroke-dashoffset: 0; }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>@keyframes spinCircle {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>from { transform: rotate(0deg); }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>to { transform: rotate(360deg); }</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Timer Readout Panel */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.timer-panel {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--card);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 12px 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-align: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.phase-pill {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: inline-block;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.75rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 800;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>letter-spacing: 0.08em;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>text-transform: uppercase;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 4px 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent-soft);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.phase-pill.rest {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--rest-soft);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--rest);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.phase-pill.done {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #d1fae5;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--done);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.time-text {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 2.75rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 800;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-variant-numeric: tabular-nums;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1.05;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--text);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.step-desc {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 4px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.85rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 600;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.progress-track {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 6px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #e2e8f0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 999px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>overflow: hidden;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>margin-top: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.progress-fill {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transition: width 0.15s linear, background-color 0.2s ease;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Controls */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.controls {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 1.4fr 1fr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button.ctrl {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 14px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 15px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>button.ctrl:active {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>transform: scale(0.97);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>#startPauseBtn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>#startPauseBtn.running {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--rest);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 6px 16px rgba(217, 119, 6, 0.25);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>#resetBtn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #e2e8f0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #334155;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>/* Export Modal */</p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-backdrop {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>position: fixed;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>inset: 0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: rgba(15, 23, 42, 0.65);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>align-items: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>justify-content: center;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 16px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>z-index: 50;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-backdrop.open {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #ffffff;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 18px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>max-width: 420px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: flex;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>flex-direction: column;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 12px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal h2 {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 1.05rem;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal p {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.84rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: var(--muted);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>line-height: 1.4;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>textarea#codeBox {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>height: 140px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid var(--border);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-family: ui-monospace, SFMono-Regular, Menlo, monospace;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.72rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #f8fafc;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #1e293b;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>resize: none;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-btns {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>display: grid;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-template-columns: 1fr 1fr;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>gap: 8px;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>.modal-btns button {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>padding: 11px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border: none;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 10px;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-weight: 700;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>font-size: 0.86rem;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>cursor: pointer;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>#copyBtn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--accent);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>#downloadBtn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: var(--done);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #fff;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>#closeModalBtn {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>grid-column: span 2;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>background: #e2e8f0;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>color: #334155;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="app"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;header&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="title-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1&gt;Facial &amp; Neck Massage&lt;/h1&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;p&gt;4 × 60s Intervals • 2s Rest&lt;/p&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="export-btn" id="openExportBtn"&gt;Export HTML&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="seg-tabs"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="seg-tab active" data-seg="1"&gt;Seg 1&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="seg-tab" data-seg="2"&gt;Seg 2&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="seg-tab" data-seg="3"&gt;Seg 3&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="seg-tab" data-seg="4"&gt;Seg 4&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="diagram-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- ZOOMED FRONT FACE SVG (Segments 1, 2, 3) --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;svg id="frontSvg" viewBox="68 78 264 215" aria-label="Front face massage diagram"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;defs&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;marker id="arrowHeadFront" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;path d="M0,0.5 L5.5,3 L0,5.5 Z" fill="#0284c7" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/marker&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/defs&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Head &amp; Hairline Contour --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;path class="face-line" d="M92,165 C90,105 135,72 200,72 C265,72 310,105 308,165 C307,215 288,268 242,292 C216,304 184,304 158,292 C112,268 93,215 92,165 Z" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;path class="face-line-thin" d="M100,152 C112,115 152,96 200,96 C248,96 288,115 300,152" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Ears --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;path class="face-line" d="M92,174 C79,172 76,198 84,216 C88,224 94,226 98,224" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;path class="face-line" d="M308,174 C321,172 324,198 316,216 C312,224 306,226 302,224" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Eyebrows --&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;path class="face-line" d="M118,148 C136,137 160,140 176,148" /&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;path class="face-line" d="M282,148 C264,137 240,140 224,148" /&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Eyes --&gt;</p>
-</body>
-</html>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>Facial & Neck Massage</h1>
+        <p>4 × 60s Intervals • 2s Rest</p>
+      </div>
+      <button class="export-btn" id="openExportBtn">Export HTML</button>
+    </header>
+
+    <div class="seg-tabs">
+      <button class="seg-tab active" data-seg="1">Seg 1</button>
+      <button class="seg-tab" data-seg="2">Seg 2</button>
+      <button class="seg-tab" data-seg="3">Seg 3</button>
+      <button class="seg-tab" data-seg="4">Seg 4</button>
+    </div>
+
+    <div class="diagram-card">
+      <!-- ZOOMED FRONT FACE SVG (Segments 1, 2, 3) -->
+      <svg id="frontSvg" viewBox="68 78 264 215" aria-label="Front face massage diagram">
+        <defs>
+          <marker id="arrowHeadFront" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
+            <path d="M0,0.5 L5.5,3 L0,5.5 Z" fill="#0284c7" />
+          </marker>
+        </defs>
+
+        <!-- Head & Hairline Contour -->
+        <path class="face-line" d="M92,165 C90,105 135,72 200,72 C265,72 310,105 308,165 C307,215 288,268 242,292 C216,304 184,304 158,292 C112,268 93,215 92,165 Z" />
+        <path class="face-line-thin" d="M100,152 C112,115 152,96 200,96 C248,96 288,115 300,152" />
+
+        <!-- Ears -->
+        <path class="face-line" d="M92,174 C79,172 76,198 84,216 C88,224 94,226 98,224" />
+        <path class="face-line" d="M308,174 C321,172 324,198 316,216 C312,224 306,226 302,224" />
+
+        <!-- Eyebrows -->
+        <path class="face-line" d="M118,148 C136,137 160,140 176,148" />
+        <path class="face-line" d="M282,148 C264,137 240,140 224,148" />
+
+        <!-- Eyes -->
